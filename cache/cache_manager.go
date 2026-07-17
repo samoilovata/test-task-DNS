@@ -1,33 +1,52 @@
 package cache
 
 import (
-	"fmt"
+	"log/slog"
+	"sync"
 	"time"
 )
 
 type Manager struct {
 	stopChan chan bool
+	started  bool
+	mu       sync.Mutex
 	cache    *Cache
 }
 
 func NewManager(c *Cache) *Manager {
 	return &Manager{
 		stopChan: make(chan bool, 1),
+		started:  false,
 		cache:    c,
 	}
 }
 
 func (m *Manager) Start(interval time.Duration) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if m.started {
+		slog.Warn("cache manager already started")
+		return
+	}
+
 	go m.backgroundProcess(interval)
+	m.started = true
+	slog.Info("cache manager started")
 }
 
 func (m *Manager) Stop() {
-	select {
-	case m.stopChan <- true:
-		fmt.Println("Закинули в канал соо об остановке")
-	default:
-		fmt.Println("Нечего останавливать, все уже закрыто")
+	m.mu.Lock()
+	defer m.mu.Unlock()
+
+	if !m.started {
+		slog.Warn("cache manager already stopped")
+		return
 	}
+
+	m.stopChan <- true
+	m.started = false
+	slog.Info("cache manager stopped")
 }
 
 func (m *Manager) backgroundProcess(interval time.Duration) {
@@ -45,6 +64,9 @@ func (m *Manager) backgroundProcess(interval time.Duration) {
 }
 
 func (m *Manager) clear() {
-	fmt.Println("Привет мы очищаем кеш прямо сейчас")
+	slog.Info("cache manager starts clearing")
+
 	m.cache.CleanUp()
+
+	slog.Info("cache manager stops clearing")
 }

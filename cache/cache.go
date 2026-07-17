@@ -68,9 +68,12 @@ func (c *Cache) Keys() []string {
 }
 
 func (c *Cache) CleanUp() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+
 	for key, val := range c.storage {
 		if time.Now().After(val.exp) {
-			c.Delete(key)
+			delete(c.storage, key)
 		}
 	}
 }
