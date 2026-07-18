@@ -22,7 +22,7 @@ func Test_MultipleStart(t *testing.T) {
 	}
 
 	wg.Wait()
-	time.Sleep(1 * time.Second)
+	time.Sleep(1100 * time.Millisecond)
 
 	if c.GetCalls() != 1 {
 		t.Errorf("amount of calls should be 1, was %d", c.GetCalls())
