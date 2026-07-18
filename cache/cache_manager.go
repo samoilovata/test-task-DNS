@@ -10,10 +10,10 @@ type Manager struct {
 	stopChan chan bool
 	started  bool
 	mu       sync.Mutex
-	cache    *Cache
+	cache    CacheInterface
 }
 
-func NewManager(c *Cache) *Manager {
+func NewManager(c CacheInterface) *Manager {
 	return &Manager{
 		stopChan: make(chan bool, 1),
 		started:  false,
